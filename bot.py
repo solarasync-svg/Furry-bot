@@ -74,7 +74,7 @@ async def on_message(message: discord.Message):
 
     await bot.process_commands(message)
 
-# 2. 繁體中文 AI 聊天斜線指令 (/chat)
+# 繁體中文 AI 聊天斜線指令 (/chat)
 @bot.tree.command(name="chat", description="與福瑞一防炸 AI 聊天（繁體中文）")
 @app_commands.describe(訊息="你想對 AI 說的話")
 async def chat(interaction: discord.Interaction, 訊息: str):
@@ -82,7 +82,7 @@ async def chat(interaction: discord.Interaction, 訊息: str):
         await interaction.response.send_message("⚠️ 尚未設定 `GEMINI_API_KEY`，請管理員至 Railway Variables 填入！", ephemeral=True)
         return
 
-    await interaction.response.defer(）
+    await interaction.response.defer（）
     try:
         models_to_try = ["gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
         response = None
