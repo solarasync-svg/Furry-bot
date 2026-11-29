@@ -82,13 +82,13 @@ async def chat(interaction: discord.Interaction, 訊息: str):
         await interaction.response.send_message("⚠️ 尚未設定 `GEMINI_API_KEY`，請管理員至 Railway Variables 填入！", ephemeral=True)
         return
 
-    await interaction.response.defer()
+    await interaction.response.defer(）
     try:
-            models_to_try = ["gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
-            response = None
-            last_err = None
+        models_to_try = ["gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+        response = None
+        last_err = None
 
-            for model_name in models_to_try:
+        for model_name in models_to_try:
                 try:
                     response = ai_client.models.generate_content(
                         model=model_name,
