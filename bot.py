@@ -101,7 +101,7 @@ async def chat(interaction: discord.Interaction, 訊息: str):
                         raise
 
         if response is None:
-        raise last_err
+    raise last_err
 
             reply_text = response.text[:1900]  # 避免超過 Discord 2000 字上限
             await interaction.followup.send(reply_text)
