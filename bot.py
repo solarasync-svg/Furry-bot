@@ -83,18 +83,31 @@ async def chat(interaction: discord.Interaction, 訊息: str):
         return
 
     await interaction.response.defer()
-    try:
-        response = ai_client.models.generate_content(
-            model="gemini-4-hydrogen",
-            contents=f"請一律使用自然、親切的繁體中文回覆以下內容（不要使用簡體字）：\n{訊息}"
-        )
-        reply_text = response.text[:1900]  # 避免超過 Discord 2000 字上限
-        await interaction.followup.send(reply_text)
-    except Exception as e:
-        await interaction.followup.send(f"❌ AI 回覆時發生錯誤：{e}")
+            try:
+            models_to_try = ["gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+            response = None
+            last_err = None
 
-# 3. 狀態測試指令 (/ping)
-@bot.tree.command(name="ping", description="檢查福瑞一防炸是否正常運作")
+            for model_name in models_to_try:
+                try:
+                    response = ai_client.models.generate_content(
+                        model=model_name,
+                        contents=f"請一律使用自然、親切的繁體中文回覆以下內容（不要使用簡體字）：\n{訊息}",
+                    )
+                    break
+                except Exception as err:
+                    last_err = err
+                    if "503" not in str(err) and "UNAVAILABLE" not in str(err):
+                        raise
+
+            if response is None:
+                raise last_err
+
+            reply_text = response.text[:1900]  # 避免超過 Discord 2000 字上限
+            await interaction.followup.send(reply_text)
+        except Exception as e:
+            await interaction.followup.send(f"❌ AI 回覆時發生錯誤：{e}")
+
 async def ping(interaction: discord.Interaction):
     latency = round(bot.latency * 1000)
     await interaction.response.send_message(f"🟢 **福瑞一防炸運作中！** 延遲：`{latency}ms`")
