@@ -85,7 +85,7 @@ async def chat(interaction: discord.Interaction, 訊息: str):
     await interaction.response.defer()
     try:
         response = ai_client.models.generate_content(
-            model="gemini-2.5-flash",
+            model="gemini-3.8-flash",
             contents=f"請一律使用自然、親切的繁體中文回覆以下內容（不要使用簡體字）：\n{訊息}"
         )
         reply_text = response.text[:1900]  # 避免超過 Discord 2000 字上限
