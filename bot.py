@@ -77,6 +77,7 @@ async def on_message(message: discord.Message):
     await bot.process_commands(message)
 
 
+# 2. 繁体中文 AI 聊天斜线指令 (/chat)
 # 2. 繁體中文 AI 聊天斜線指令 (/chat)
 @bot.tree.command(name="chat", description="與福瑞一防炸 AI 聊天 (繁體中文)")
 @app_commands.describe(訊息="你想對 AI 說的話")
@@ -102,7 +103,7 @@ async def chat(interaction: discord.Interaction, 訊息: str):
                 response = ai_client.models.generate_content(
                     model=model_name,
                     contents=f"請一律使用自然、親切的繁體中文回覆以下內容（不要使用簡體字）：\n{訊息}",
-                     )
+                )
                 break
             except Exception as err:
                 last_err = err
