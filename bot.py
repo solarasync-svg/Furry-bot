@@ -105,7 +105,7 @@ async def chat(interaction: discord.Interaction, 訊息: str):
 
     reply_text = response.text[:1900]  # 避免超過 Discord 2000 字上限
             await interaction.followup.send(reply_text)
-        except Exception as e:
+    except Exception as e:
             await interaction.followup.send(f"❌ AI 回覆時發生錯誤：{e}")
 
 async def ping(interaction: discord.Interaction):
