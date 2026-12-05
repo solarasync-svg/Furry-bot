@@ -75,11 +75,11 @@ async def on_message(message: discord.Message):
     await bot.process_commands(message)
 
 # 繁體中文 AI 聊天斜線指令 (/chat)
-@bot.tree.command(name="chat", description="與福瑞一防炸 AI 聊天（繁體中文）")
+@bot.tree.command(name="chat", description="與福瑞一防炸 AI 聊天 (繁體中文) ")
 @app_commands.describe(訊息="你想對 AI 說的話")
 async def chat(interaction: discord.Interaction, 訊息: str):
     if not ai_client:
-        await interaction.response.send_message("⚠️ 尚未設定 `GEMINI_API_KEY`，請管理員至 Railway Variables 填入！", ephemeral=True)
+        await interaction.response.send_message("⚠️ 尚未設定 `GEMINI_API_KEY`，請管理員至 Railway Variables 設定。")
         return
 
     await interaction.response.defer()
@@ -89,24 +89,24 @@ async def chat(interaction: discord.Interaction, 訊息: str):
         last_err = None
 
         for model_name in models_to_try:
-                try:
-                    response = ai_client.models.generate_content(
-                        model=model_name,
-                        contents=f"請一律使用自然、親切的繁體中文回覆以下內容（不要使用簡體字）：\n{訊息}",
-                    )
-                    break
-                except Exception as err:
-                    last_err = err
-                    if "503" not in str(err) and "UNAVAILABLE" not in str(err):
-                        raise
+            try:
+                response = ai_client.models.generate_content(
+                    model=model_name,
+                    contents=f"請一律使用自然、親切的繁體中文回覆以下內容（不要使用簡體字）：\n{訊息}",
+                )
+                break
+            except Exception as err:
+                last_err = err
+                if "503" not in str(err) and "UNAVAILABLE" not in str(err):
+                    raise
 
-    if response is None:
-        raise last_err
+        if response is None:
+            raise last_err
 
-    reply_text = response.text[:1900]  # 避免超過 Discord 2000 字上限
-            await interaction.followup.send(reply_text)
+        reply_text = response.text[:1900]  # 避免超過 Discord 2000 字上限
+        await interaction.followup.send(reply_text)
     except Exception as e:
-            await interaction.followup.send(f"❌ AI 回覆時發生錯誤：{e}")
+        await interaction.followup.send(f"❌ AI 回覆時發生錯誤：{e}")
 
 async def ping(interaction: discord.Interaction):
     latency = round(bot.latency * 1000)
