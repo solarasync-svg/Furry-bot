@@ -84,7 +84,7 @@ async def chat(interaction: discord.Interaction, 訊息: str):
 
     await interaction.response.defer()
     try:
-             models_to_try = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-4-hydrogen"]
+     models_to_try = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-4-hydrogen"]
      response = None
      last_err = None
 
