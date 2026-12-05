@@ -102,8 +102,7 @@ async def chat(interaction: discord.Interaction, 訊息: str):
                 response = ai_client.models.generate_content(
                     model=model_name,
                     contents=f"請一律使用自然、親切的繁體中文回覆以下內容（不要使用簡體字）：\n{訊息}",
-                    config={"thinking_config": {"thinking_budget": 0}},
-                )
+                     )
                 break
             except Exception as err:
                 last_err = err
