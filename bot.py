@@ -24,10 +24,12 @@ user_messages = {}
 SPAM_LIMIT = 5       # 幾秒內發超過幾則算洗版
 SPAM_SECONDS = 4.0   # 時間窗口（秒）
 
+
 @bot.event
 async def on_ready():
     await bot.tree.sync()
     print(f"✅ 機器人已上線：{bot.user} (ID: {bot.user.id})")
+
 
 # 1. 防炸與防洗版監聽
 @bot.event
@@ -54,7 +56,7 @@ async def on_message(message: discord.Message):
             await message.delete()
             await message.channel.send(
                 f"🛡️ **防炸警報**：{message.author.mention} 發送訊息過快，已自動攔截！",
-                delete_after=5
+                delete_after=5,
             )
         except discord.Forbidden:
             pass
@@ -65,8 +67,8 @@ async def on_message(message: discord.Message):
         try:
             await message.delete()
             await message.channel.send(
-                f"🚫 **防炸攔截**：{message.author.mention} 禁止未經允許張貼其他伺服器邀請連結！",
-                delete_after=5
+                f"🛡️ **防炸攔截**：{message.author.mention} 禁止未經允許張貼其他伺服器邀請連結！",
+                delete_after=5,
             )
         except discord.Forbidden:
             pass
@@ -74,28 +76,35 @@ async def on_message(message: discord.Message):
 
     await bot.process_commands(message)
 
-# 繁體中文 AI 聊天斜線指令 (/chat)
-@bot.tree.command(name="chat", description="與福瑞一防炸 AI 聊天 (繁體中文) ")
+
+# 2. 繁體中文 AI 聊天斜線指令 (/chat)
+@bot.tree.command(name="chat", description="與福瑞一防炸 AI 聊天 (繁體中文)")
 @app_commands.describe(訊息="你想對 AI 說的話")
 async def chat(interaction: discord.Interaction, 訊息: str):
     if not ai_client:
-        await interaction.response.send_message("⚠️ 尚未設定 `GEMINI_API_KEY`，請管理員至 Railway Variables 設定。")
+        await interaction.response.send_message(
+            "⚠️ 尚未設定 `GEMINI_API_KEY`，請管理員至 Railway Variables 設定。"
+        )
         return
 
     await interaction.response.defer()
     try:
-     models_to_try = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-4-hydrogen"]
-     response = None
-     last_err = None
+        models_to_try = [
+            "gemini-3.5-flash-lite",
+            "gemini-3.1-flash-lite",
+            "gemini-4-hydrogen",
+        ]
+        response = None
+        last_err = None
 
-     for model_name in models_to_try:
-         try:
-             response = ai_client.models.generate_content(
-                 model=model_name,
-                 contents=f"請一律使用自然、親切的繁體中文回覆以下內容（不要使用簡體字）：\n{訊息}",
-                 config={"thinking_config": {"thinking_budget": 0}},
-             )
-             break
+        for model_name in models_to_try:
+            try:
+                response = ai_client.models.generate_content(
+                    model=model_name,
+                    contents=f"請一律使用自然、親切的繁體中文回覆以下內容（不要使用簡體字）：\n{訊息}",
+                    config={"thinking_config": {"thinking_budget": 0}},
+                )
+                break
             except Exception as err:
                 last_err = err
                 if "503" not in str(err) and "UNAVAILABLE" not in str(err):
@@ -104,14 +113,18 @@ async def chat(interaction: discord.Interaction, 訊息: str):
         if response is None:
             raise last_err
 
-        reply_text = response.text[:1900]  # 避免超過 Discord 2000 字上限
-        await interaction.followup.send(reply_text)
+        reply_text = (response.text or "")[:1900]  # 避免超過 Discord 2000 字上限
+        await interaction.followup.send(reply_text or "⚠️ AI 沒有回傳文字內容。")
     except Exception as e:
         await interaction.followup.send(f"❌ AI 回覆時發生錯誤：{e}")
 
+
+# 3. 連線狀態與延遲檢查 (/ping)
+@bot.tree.command(name="ping", description="檢查福瑞一防炸機器人連線狀態與延遲")
 async def ping(interaction: discord.Interaction):
     latency = round(bot.latency * 1000)
     await interaction.response.send_message(f"🟢 **福瑞一防炸運作中！** 延遲：`{latency}ms`")
+
 
 if __name__ == "__main__":
     if not DISCORD_TOKEN:
