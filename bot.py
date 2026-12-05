@@ -84,17 +84,18 @@ async def chat(interaction: discord.Interaction, 訊息: str):
 
     await interaction.response.defer()
     try:
-        models_to_try = ["gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
-        response = None
-        last_err = None
+             models_to_try = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-4-hydrogen"]
+     response = None
+     last_err = None
 
-        for model_name in models_to_try:
-            try:
-                response = ai_client.models.generate_content(
-                    model=model_name,
-                    contents=f"請一律使用自然、親切的繁體中文回覆以下內容（不要使用簡體字）：\n{訊息}",
-                )
-                break
+     for model_name in models_to_try:
+         try:
+             response = ai_client.models.generate_content(
+                 model=model_name,
+                 contents=f"請一律使用自然、親切的繁體中文回覆以下內容（不要使用簡體字）：\n{訊息}",
+                 config={"thinking_config": {"thinking_budget": 0}},
+             )
+             break
             except Exception as err:
                 last_err = err
                 if "503" not in str(err) and "UNAVAILABLE" not in str(err):
